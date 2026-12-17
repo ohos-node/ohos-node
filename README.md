@@ -8,34 +8,50 @@ This project builds Node.js for the OpenHarmony platform and releases pre-built 
 
 ## Get Pre-built Packages
 
-Pre-built packages are available from two sources:
+### Dist source
 
-**1. [GitHub Releases](https://github.com/ohos-node/ohos-node/releases)**
-
-**2. [Dist source](https://ohos-node.com/dist)** — a self-hosted Node.js dist source compatible with [nodejs.org/dist](https://nodejs.org/dist).
-
-## Usage
-
-**1. Manual install**
-
-Extract the tarball and add the `bin` directory to `PATH`:
+Download the archive into your current directory, unpack it, and add its `bin` directory to `PATH`:
 
 ```sh
-tar -zxf node-v26.13.1-openharmony-arm64.tar.gz
-export PATH=$PATH:$(realpath node-v26.13.1-openharmony-arm64/bin)
-
-# You can now use the 'node' command.
+VERSION=v26.15.0
+ARCH=arm64
+curl -fLO "https://ohos-node.com/dist/$VERSION/node-$VERSION-openharmony-$ARCH.tar.gz"
+tar -zxf "node-$VERSION-openharmony-$ARCH.tar.gz"
+export PATH="$PWD/node-$VERSION-openharmony-$ARCH/bin:$PATH"
 ```
 
-**2. Install via nvm / fnm**
+The [Dist source](https://ohos-node.com/dist/) is compatible with [nodejs.org/dist](https://nodejs.org/dist).
 
-Install nvm / fnm via [Harmonybrew](https://atomgit.com/Harmonybrew), then configure them to use this dist source:
+### GitHub Releases
+
+Download the archive into your current directory, unpack it, and add its `bin` directory to `PATH`:
 
 ```sh
-# nvm
-NVM_NODEJS_ORG_MIRROR=https://ohos-node.com/dist nvm install v26.13.1
-# fnm
-FNM_NODE_DIST_MIRROR=https://ohos-node.com/dist fnm install 26
+VERSION=v26.15.0
+ARCH=arm64
+curl -fLO "https://github.com/ohos-node/ohos-node/releases/download/$VERSION/node-$VERSION-openharmony-$ARCH.tar.gz"
+tar -zxf "node-$VERSION-openharmony-$ARCH.tar.gz"
+export PATH="$PWD/node-$VERSION-openharmony-$ARCH/bin:$PATH"
+```
+
+Browse release history and related artifacts on [GitHub Releases](https://github.com/ohos-node/ohos-node/releases).
+
+### nvm
+
+Use the official [nvm](https://github.com/nvm-sh/nvm); no special OpenHarmony port is required. Point the Node.js download mirror to ohos-node, then install:
+
+```sh
+export NVM_NODEJS_ORG_MIRROR=https://ohos-node.com/dist
+nvm install 26
+```
+
+### fnm
+
+On OpenHarmony, install fnm through [Harmonybrew](https://atomgit.com/Harmonybrew) first. Then point the Node.js download mirror to ohos-node and install:
+
+```sh
+export FNM_NODE_DIST_MIRROR=https://ohos-node.com/dist
+fnm install 26
 ```
 
 ## Build from Source
@@ -49,10 +65,10 @@ Example on Ubuntu 24.04 x64:
 sudo apt-get update && sudo apt-get install -y build-essential unzip jq
 
 # arm64
-./build.sh v26.13.1 arm64
+./build.sh v26.15.0 arm64
 
 # x64
-# ./build.sh v26.13.1 x64
+# ./build.sh v26.15.0 x64
 ```
 
 > Ubuntu 26.04 is not supported.
@@ -66,7 +82,7 @@ In that case, GitHub provides the build machines, so you do not need to prepare 
 Steps for your own builds:
 1. Fork this repo.
 2. Enable workflow under the “Actions” tab.
-3. Run the workflow manually with a release tag (e.g. `v26.13.1`). It builds both `arm64` and `x64`, smoke-tests each artifact in DockerHarmony on the matching GitHub runner, and creates the matching GitHub Release. Manual `main` builds only produce artifacts.
+3. Run the workflow manually with a release tag (e.g. `v26.15.0`). It builds both `arm64` and `x64`, smoke-tests each artifact in [DockerHarmony](https://github.com/hqzing/dockerharmony) on the matching GitHub runner, and creates the matching GitHub Release. Manual `main` builds only produce artifacts.
 4. The workflow also has a scheduled job that builds `main` every day and keeps the artifacts for a week.
 
 ## License

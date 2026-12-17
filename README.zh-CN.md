@@ -8,34 +8,50 @@
 
 ## 获取预构建包
 
-预构建包可以从以下两个来源获取：
+### Dist source
 
-**1. [GitHub Releases](https://github.com/ohos-node/ohos-node/releases)**
-
-**2. [分发源](https://ohos-node.com/dist)** — 自托管的 Node.js 分发源，与 [nodejs.org/dist](https://nodejs.org/dist) 兼容。
-
-## 用法
-
-**1. 手动安装**
-
-解压压缩包，将解压出的 `bin` 目录加入 `PATH` 即可：
+将压缩包下载到当前目录，解压后把其中的 `bin` 目录加入 `PATH`：
 
 ```sh
-tar -zxf node-v26.13.1-openharmony-arm64.tar.gz
-export PATH=$PATH:$(realpath node-v26.13.1-openharmony-arm64/bin)
-
-# 现在可以使用 node 命令了
+VERSION=v26.15.0
+ARCH=arm64
+curl -fLO "https://ohos-node.com/dist/$VERSION/node-$VERSION-openharmony-$ARCH.tar.gz"
+tar -zxf "node-$VERSION-openharmony-$ARCH.tar.gz"
+export PATH="$PWD/node-$VERSION-openharmony-$ARCH/bin:$PATH"
 ```
 
-**2. 使用 nvm / fnm 安装**
+[Dist source](https://ohos-node.com/dist/) 与 [nodejs.org/dist](https://nodejs.org/dist) 兼容。
 
-通过 [Harmonybrew](https://atomgit.com/Harmonybrew) 安装 nvm / fnm，然后指定使用这个分发源：
+### GitHub Releases
+
+将压缩包下载到当前目录，解压后把其中的 `bin` 目录加入 `PATH`：
 
 ```sh
-# nvm
-NVM_NODEJS_ORG_MIRROR=https://ohos-node.com/dist nvm install v26.13.1
-# fnm
-FNM_NODE_DIST_MIRROR=https://ohos-node.com/dist fnm install 26
+VERSION=v26.15.0
+ARCH=arm64
+curl -fLO "https://github.com/ohos-node/ohos-node/releases/download/$VERSION/node-$VERSION-openharmony-$ARCH.tar.gz"
+tar -zxf "node-$VERSION-openharmony-$ARCH.tar.gz"
+export PATH="$PWD/node-$VERSION-openharmony-$ARCH/bin:$PATH"
+```
+
+在 [GitHub Releases](https://github.com/ohos-node/ohos-node/releases) 查看历史版本与相关构建产物。
+
+### nvm
+
+使用官方 [nvm](https://github.com/nvm-sh/nvm)，无需专门的 OpenHarmony 移植版。将 Node.js 下载镜像指向 ohos-node 后进行安装：
+
+```sh
+export NVM_NODEJS_ORG_MIRROR=https://ohos-node.com/dist
+nvm install 26
+```
+
+### fnm
+
+在 OpenHarmony 上，请先通过 [Harmonybrew](https://atomgit.com/Harmonybrew) 安装 fnm，再将 Node.js 下载镜像指向 ohos-node：
+
+```sh
+export FNM_NODE_DIST_MIRROR=https://ohos-node.com/dist
+fnm install 26
 ```
 
 ## 从源码构建
@@ -49,10 +65,10 @@ FNM_NODE_DIST_MIRROR=https://ohos-node.com/dist fnm install 26
 sudo apt-get update && sudo apt-get install -y build-essential unzip jq
 
 # arm64
-./build.sh v26.13.1 arm64
+./build.sh v26.15.0 arm64
 
 # x64
-# ./build.sh v26.13.1 x64
+# ./build.sh v26.15.0 x64
 ```
 
 > 不支持 Ubuntu 26.04。
@@ -66,7 +82,7 @@ sudo apt-get update && sudo apt-get install -y build-essential unzip jq
 进行个人构建的步骤：
 1. Fork 本项目，生成个人仓库
 2. 在个人仓库的“Actions”菜单中启用工作流
-3. 手动运行工作流，输入要发布的版本 tag（例如 `v26.13.1`）。流水线会构建 `arm64` 和 `x64`，在对应架构的 runner 上用 DockerHarmony 做冒烟测试，并创建对应的 GitHub Release。手动构建 `main` 只生成 artifact。
+3. 手动运行工作流，输入要发布的版本 tag（例如 `v26.15.0`）。流水线会构建 `arm64` 和 `x64`，在对应架构的 runner 上用 [DockerHarmony](https://github.com/hqzing/dockerharmony) 做冒烟测试，并创建对应的 GitHub Release。手动构建 `main` 只生成 artifact。
 4. 工作流还配置了定时任务，每天构建 `main` 分支，产物保留一周。
 
 ## 许可证

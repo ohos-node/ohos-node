@@ -4,7 +4,7 @@ set -e
 if [ -z "$1" ] || [ -z "$2" ]; then
     echo "usage: ./build.sh <branch name or tag name> <arm64|x64>"
     echo "example: ./build.sh main arm64"
-    echo "example: ./build.sh v26.13.1 x64"
+    echo "example: ./build.sh v26.15.0 x64"
     exit 1
 fi
 
