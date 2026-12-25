@@ -21,8 +21,8 @@ NDK19_URL=${NDK19_URL:-https://repo.huaweicloud.com/openharmony/compiler/clang/1
 SDK_URL=${SDK_URL:-https://repo.huaweicloud.com/openharmony/os/7.0-Release/ohos-sdk-windows_linux-public.tar.gz}
 
 case "$arch" in
-    arm64) triple=aarch64-unknown-linux-ohos; sdk_triple=aarch64-linux-ohos; dest_cpu=arm64 ;;
-    x64)   triple=x86_64-unknown-linux-ohos;  sdk_triple=x86_64-linux-ohos;  dest_cpu=x64 ;;
+    arm64) triple=aarch64-linux-ohos; sdk_triple=aarch64-linux-ohos; dest_cpu=arm64 ;;
+    x64)   triple=x86_64-linux-ohos;  sdk_triple=x86_64-linux-ohos;  dest_cpu=x64 ;;
     *) echo "unsupported arch: $arch"; exit 1 ;;
 esac
 
@@ -48,7 +48,7 @@ if [ ! -d sdk-native/native/sysroot ]; then
     exit 1
 fi
 
-if [ ! -x "llvm-19/llvm/bin/${triple}-clang" ]; then
+if [ ! -x "llvm-19/llvm/bin/clang" ]; then
     curl -fL "$LLVM19_URL" -o LLVM-19.tar.gz
     mkdir -p llvm-19/llvm
     tar -zxf LLVM-19.tar.gz -C llvm-19/llvm --strip-components=1
@@ -70,11 +70,6 @@ if ! grep -q '_LIBCPP_ABI_NAMESPACE __n1' \
     exit 1
 fi
 
-if [ -e llvm-19/sysroot ] && [ ! -L llvm-19/sysroot ]; then
-    rm -rf llvm-19/sysroot
-fi
-ln -sfn "$workdir/sdk-native/native/sysroot" llvm-19/sysroot
-
 if [ -n "${NODE_SRC_DIR:-}" ]; then
     # Reuse an extracted Node.js source tree without patches applied.
     cp -a "$NODE_SRC_DIR" node
@@ -89,9 +84,10 @@ ndk_cxx_include="$workdir/llvm-19/ndk/include/libcxx-ohos/include/c++/v1"
 llvm_cxx_include="$workdir/llvm-19/llvm/include/libcxx-ohos/include/c++/v1"
 sdk_cxx_lib="$workdir/sdk-native/native/llvm/lib/${sdk_triple}"
 libcxx_flags="-nostdinc++ -isystem $ndk_cxx_include -isystem $llvm_cxx_include -L$sdk_cxx_lib"
+target_flags="-target $triple --sysroot=$workdir/sdk-native/native/sysroot -D__MUSL__ -fno-emulated-tls $libcxx_flags"
 
-export CC="$workdir/llvm-19/llvm/bin/${triple}-clang -fno-emulated-tls $libcxx_flags"
-export CXX="$workdir/llvm-19/llvm/bin/${triple}-clang++ -fno-emulated-tls $libcxx_flags"
+export CC="$workdir/llvm-19/llvm/bin/clang $target_flags"
+export CXX="$workdir/llvm-19/llvm/bin/clang++ $target_flags"
 
 # Node.js host artifacts require GCC >= 13.
 host_gcc_major=$(gcc -dumpversion 2>/dev/null | cut -d. -f1)
